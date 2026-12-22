@@ -94,7 +94,7 @@ def get_transaction(transaction_id: str):
 
     cursor = conn.execute(
         "SELECT * FROM transactions WHERE id = ?",
-        (transaction_id,)
+        (transaction_id,) 
     )
 
     transaction = cursor.fetchone()
