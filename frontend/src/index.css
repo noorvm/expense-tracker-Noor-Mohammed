@@ -1,0 +1,120 @@
+:root {
+  /* Core palette: archival cotton-ledger paper & engraving ink */
+  --paper: #F6F7F5;
+  --surface: #FFFFFF;
+  --wash: #EBF0EE;
+  --wash-strong: #DFE7E4;
+  --rule: #D6DDDD;
+  --rule-soft: #E5EAEA;
+
+  --ink: #122026;
+  --ink-secondary: #3C4E55;
+  --muted: #586970;
+
+  --pine: #165B4C;
+  --pine-hover: #10463A;
+  --pine-soft: #E3F0EC;
+  --pine-ink: #0F473B;
+
+  --brick: #B43E2F;
+  --brick-hover: #963225;
+  --brick-soft: #F9E9E7;
+  --brick-ink: #8E2E21;
+
+  --amber-soft: #F5EFE1;
+  --amber-ink: #72531B;
+  --slate-soft: #E8EEF2;
+  --slate-ink: #2E4A5C;
+
+  /* Typography */
+  --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Radii encode hierarchy rather than repeating one radius everywhere */
+  --radius-sheet: 12px;
+  --radius-modal: 14px;
+  --radius-control: 7px;
+  --radius-pill: 999px;
+
+  /* Elevation reserved for floating layers only */
+  --shadow-modal: 0 24px 60px rgba(18, 32, 38, 0.2), 0 4px 14px rgba(18, 32, 38, 0.08);
+  --shadow-toast: 0 10px 28px rgba(18, 32, 38, 0.18);
+
+  /* Motion */
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-color: var(--paper);
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+:focus-visible {
+  outline: 2px solid var(--pine);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
