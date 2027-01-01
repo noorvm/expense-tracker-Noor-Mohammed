@@ -1,42 +1,33 @@
-import { useMemo } from 'react'
 import { formatCurrency, formatMonthLabel } from '../utils/format'
 import { CloseIcon } from './Icons'
 
 function AnalysisModal({ isOpen, transactions, onClose }) {
-  const { monthlyRows, maxMonth, categoryRows, totalExpense } = useMemo(() => {
-    const expenses = transactions.filter(item => item.type === 'expense')
-    const byMonth = {}
-    const byCategory = {}
-    let sum = 0
-
-    for (const item of expenses) {
-      sum += item.amount
-      const monthKey = item.date.slice(0, 7)
-      byMonth[monthKey] = (byMonth[monthKey] || 0) + item.amount
-
-      if (!byCategory[item.category]) {
-        byCategory[item.category] = { name: item.category, total: 0, count: 0 }
-      }
-      byCategory[item.category].total += item.amount
-      byCategory[item.category].count += 1
-    }
-
-    const mRows = Object.keys(byMonth)
-      .sort()
-      .reverse()
-      .map(key => ({ key, label: formatMonthLabel(key), total: byMonth[key] }))
-
-    const cRows = Object.values(byCategory).sort((a, b) => b.total - a.total)
-
-    return {
-      monthlyRows: mRows,
-      maxMonth: mRows.reduce((max, r) => Math.max(max, r.total), 0),
-      categoryRows: cRows,
-      totalExpense: sum
-    }
-  }, [transactions])
-
   if (!isOpen) return null
+
+  const expenses = transactions.filter(item => item.type === 'expense')
+  const byMonth = {}
+  const byCategory = {}
+  let totalExpense = 0
+
+  for (const item of expenses) {
+    totalExpense += item.amount
+    const monthKey = item.date.slice(0, 7)
+    byMonth[monthKey] = (byMonth[monthKey] || 0) + item.amount
+
+    if (!byCategory[item.category]) {
+      byCategory[item.category] = { name: item.category, total: 0, count: 0 }
+    }
+    byCategory[item.category].total += item.amount
+    byCategory[item.category].count += 1
+  }
+
+  const monthlyRows = Object.keys(byMonth)
+    .sort()
+    .reverse()
+    .map(key => ({ key, label: formatMonthLabel(key), total: byMonth[key] }))
+
+  const maxMonth = monthlyRows.reduce((max, r) => Math.max(max, r.total), 0)
+  const categoryRows = Object.values(byCategory).sort((a, b) => b.total - a.total)
 
   return (
     <div
