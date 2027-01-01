@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
   CATEGORIES,
   formatDateGroupLabel,
@@ -22,43 +22,36 @@ function TransactionList({
   const [categoryFilter, setCategoryFilter] = useState('all')
   const [query, setQuery] = useState('')
 
-  const availableCategories = useMemo(() => {
-    if (typeFilter === 'all') return ALL_CATEGORIES
-    return CATEGORIES[typeFilter]
-  }, [typeFilter])
+  const availableCategories =
+    typeFilter === 'all' ? ALL_CATEGORIES : CATEGORIES[typeFilter]
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return transactions
-      .filter(item => {
-        if (typeFilter !== 'all' && item.type !== typeFilter) return false
-        if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
-        if (q) {
-          const hay = `${item.description} ${item.category} ${item.date}`.toLowerCase()
-          if (!hay.includes(q)) return false
-        }
-        return true
-      })
-      .sort((a, b) => {
-        if (a.date !== b.date) return b.date.localeCompare(a.date)
-        return String(b.id).localeCompare(String(a.id))
-      })
-  }, [transactions, typeFilter, categoryFilter, query])
+  const q = query.trim().toLowerCase()
+  const filtered = transactions
+    .filter(item => {
+      if (typeFilter !== 'all' && item.type !== typeFilter) return false
+      if (categoryFilter !== 'all' && item.category !== categoryFilter) return false
+      if (q) {
+        const hay = `${item.description} ${item.category} ${item.date}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
+      return true
+    })
+    .sort((a, b) => {
+      if (a.date !== b.date) return b.date.localeCompare(a.date)
+      return String(b.id).localeCompare(String(a.id))
+    })
 
   // Group filtered entries by ISO date so the ledger scans cleanly
-  const grouped = useMemo(() => {
-    const groups = []
-    let current = null
-    for (const item of filtered) {
-      if (!current || current.date !== item.date) {
-        current = { date: item.date, items: [], net: 0 }
-        groups.push(current)
-      }
-      current.items.push(item)
-      current.net += item.type === 'income' ? item.amount : -item.amount
+  const grouped = []
+  let currentGroup = null
+  for (const item of filtered) {
+    if (!currentGroup || currentGroup.date !== item.date) {
+      currentGroup = { date: item.date, items: [], net: 0 }
+      grouped.push(currentGroup)
     }
-    return groups
-  }, [filtered])
+    currentGroup.items.push(item)
+    currentGroup.net += item.type === 'income' ? item.amount : -item.amount
+  }
 
   function handleTypeChange(nextType) {
     setTypeFilter(nextType)

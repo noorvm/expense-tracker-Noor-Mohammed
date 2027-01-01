@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Summary from './components/Summary'
 import TransactionList from './components/TransactionList'
 import TransactionModal from './components/TransactionModal'
@@ -20,7 +20,6 @@ function App() {
   const [transactionType, setTransactionType] = useState('expense')
   const [editId, setEditId] = useState('')
   const [toast, setToast] = useState(null)
-  const toastTimerRef = useRef(null)
 
   const [formData, setFormData] = useState({
     description: '',
@@ -51,19 +50,18 @@ function App() {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [modalOpen, analysisOpen])
 
-  // Clean up toast timer on unmount
+  // Auto-hide toast notification
   useEffect(() => {
-    return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
-    }
-  }, [])
+    if (!toast) return
+    const delay = toast.undoItem ? 5000 : 3000
+    const timer = setTimeout(() => {
+      setToast(null)
+    }, delay)
+    return () => clearTimeout(timer)
+  }, [toast])
 
   function showToast(message, undoItem = null) {
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
     setToast({ message, undoItem })
-    toastTimerRef.current = setTimeout(() => {
-      setToast(null)
-    }, undoItem ? 5000 : 3000)
   }
 
   function handleUndoDelete() {
@@ -75,46 +73,36 @@ function App() {
       next.splice(Math.min(index, next.length), 0, item)
       return next
     })
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
     setToast({ message: 'Entry restored', undoItem: null })
-    toastTimerRef.current = setTimeout(() => setToast(null), 2400)
   }
 
-  // Derived summary metrics
-  const { income, expense, balance, thisMonthExpense, topCategory } = useMemo(() => {
-    const currentMonth = getCurrentMonthKey()
-    let inc = 0
-    let exp = 0
-    let monthExp = 0
-    const catTotals = {}
+  // Calculate summary totals directly from transactions
+  const currentMonth = getCurrentMonthKey()
+  let income = 0
+  let expense = 0
+  let thisMonthExpense = 0
+  const categoryTotals = {}
 
-    for (const item of transactions) {
-      if (item.type === 'income') {
-        inc += item.amount
-      } else {
-        exp += item.amount
-        if (item.date.startsWith(currentMonth)) {
-          monthExp += item.amount
-        }
-        catTotals[item.category] = (catTotals[item.category] || 0) + item.amount
+  for (const item of transactions) {
+    if (item.type === 'income') {
+      income += item.amount
+    } else {
+      expense += item.amount
+      if (item.date.startsWith(currentMonth)) {
+        thisMonthExpense += item.amount
       }
+      categoryTotals[item.category] = (categoryTotals[item.category] || 0) + item.amount
     }
+  }
 
-    let top = null
-    for (const [name, total] of Object.entries(catTotals)) {
-      if (!top || total > top.total) {
-        top = { name, total }
-      }
-    }
+  const balance = income - expense
 
-    return {
-      income: inc,
-      expense: exp,
-      balance: inc - exp,
-      thisMonthExpense: monthExp,
-      topCategory: top
+  let topCategory = null
+  for (const [name, total] of Object.entries(categoryTotals)) {
+    if (!topCategory || total > topCategory.total) {
+      topCategory = { name, total }
     }
-  }, [transactions])
+  }
 
   function openModal(type) {
     setTransactionType(type)

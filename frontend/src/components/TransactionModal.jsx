@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { CATEGORIES } from '../utils/format'
 import { CloseIcon } from './Icons'
 
@@ -12,17 +11,6 @@ function TransactionModal({
   onSubmit,
   onClose
 }) {
-  const descriptionRef = useRef(null)
-
-  useEffect(() => {
-    if (isOpen) {
-      const timer = setTimeout(() => {
-        descriptionRef.current?.focus()
-      }, 40)
-      return () => clearTimeout(timer)
-    }
-  }, [isOpen])
-
   if (!isOpen) return null
 
   const heading = isEditing
@@ -91,7 +79,7 @@ function TransactionModal({
           <div className="field">
             <label htmlFor="description">Description</label>
             <input
-              ref={descriptionRef}
+              autoFocus
               type="text"
               id="description"
               name="description"
